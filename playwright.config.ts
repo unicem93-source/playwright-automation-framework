@@ -1,79 +1,91 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
+ * Playwright configuration.
+ * Docs: https://playwright.dev/docs/test-configuration
+ *
+ * process.env.CI is set to "true" automatically by GitHub Actions,
+ * so the same file behaves differently on CI and on a local machine.
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+const isCI = !!process.env.CI;
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
+const UI_BASE_URL = 'https://www.saucedemo.com';
+const API_BASE_URL = 'https://restful-booker.herokuapp.com';
+
 export default defineConfig({
   testDir: './tests',
-  /* Run tests in files in parallel */
-  fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-  use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+  /* Run tests inside a file in parallel, not only files in parallel. */
+  fullyParallel: true,
+
+  /* Fail the CI build if someone leaves test.only in the code. */
+  forbidOnly: isCI,
+
+  /* Retry flaky tests on CI only; locally we want to see failures immediately. */
+  retries: isCI ? 2 : 0,
+
+  /* 2 parallel workers: light enough for an 8 GB laptop and a GitHub runner. */
+  workers: 2,
+
+  /* Fail a single test after 30 s; fail an assertion (expect) after 5 s. */
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
+
+  /* "list" prints progress in the terminal, "html" builds the report.
+     On CI we also add "github", which shows failures inline in the PR. */
+  reporter: isCI
+    ? [['list'], ['html', { open: 'never' }], ['github']]
+    : [['list'], ['html', { open: 'on-failure' }]],
+
+  /* Settings shared by every project below. */
+  use: {
+    /* getByTestId('login-button') will look for data-test="login-button". */
+    testIdAttribute: 'data-test',
+
+    /* Evidence for debugging failures. */
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
 
-  /* Configure projects for major browsers */
   projects: [
+    /* ---------- UI tests (SauceDemo) ---------- */
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      testDir: './tests/ui',
+      use: { ...devices['Desktop Chrome'], baseURL: UI_BASE_URL },
+    },
+    {
+      name: 'firefox',
+      testDir: './tests/ui',
+      use: { ...devices['Desktop Firefox'], baseURL: UI_BASE_URL },
+    },
+    {
+      name: 'webkit',
+      testDir: './tests/ui',
+      use: { ...devices['Desktop Safari'], baseURL: UI_BASE_URL },
+    },
+    {
+      name: 'mobile-chrome',
+      testDir: './tests/ui',
+      use: { ...devices['Pixel 7'], baseURL: UI_BASE_URL },
     },
 
-    // {
-    //   name: 'firefox',
-    //   use: { ...devices['Desktop Firefox'] },
-    // },
-
-    // {
-    //   name: 'webkit',
-    //   use: { ...devices['Desktop Safari'] },
-    // },
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
-  ],
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+    /* ---------- API tests (Restful Booker) ---------- */
+    /* No browser is needed, so API tests run once, not once per browser. */
+    {
+      name: 'api',
+      testDir: './tests/api',
+      use: {
+        baseURL: API_BASE_URL,
+        extraHTTPHeaders: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      },
+    },
+  ].filter((project) =>
+    /* Locally (weak laptop) run only chromium + api. On CI run everything. */
+    isCI ? true : ['chromium', 'api'].includes(project.name),
+  ),
 });
