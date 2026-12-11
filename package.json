@@ -1,0 +1,21 @@
+{
+  "name": "playwright-automation-framework",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript test automation framework: UI &amp; API tests, Page Object Model, cross-browser, GitHub Actions CI/CD",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/unicem93-source/playwright-automation-framework.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/unicem93-source/playwright-automation-framework/issues"
+  },
+  "homepage": "https://github.com/unicem93-source/playwright-automation-framework#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12"
+  }
+}
