@@ -3,6 +3,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
+import { BookingApi } from '../api/BookingApi';
 import users from '../test-data/users.json';
 
 /**
@@ -23,6 +24,8 @@ type Fixtures = {
   checkoutPage: CheckoutPage;
   /** Already logged in as standard_user, on the products page. */
   loggedInPage: InventoryPage;
+  /** API client for Restful Booker, built on Playwright's `request` fixture. */
+  bookingApi: BookingApi;
 };
 
 export const test = base.extend<Fixtures>({
@@ -49,6 +52,10 @@ export const test = base.extend<Fixtures>({
     await loginPage.login(users.standardUser.username, users.standardUser.password);
     await expect(inventoryPage.title).toHaveText('Products');
     await use(inventoryPage);
+  },
+
+  bookingApi: async ({ request }, use) => {
+    await use(new BookingApi(request));
   },
 });
 
