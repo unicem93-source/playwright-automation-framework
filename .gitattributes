@@ -1,0 +1,4 @@
+# Store all text files with LF line endings in the repository.
+# Stops the "LF will be replaced by CRLF" warnings on Windows and keeps
+# diffs clean when people work on Windows, macOS and Linux.
+* text=auto eol=lf
