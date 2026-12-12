@@ -56,9 +56,17 @@ jobs:
           cache: npm
       - run: npm ci
 
+      # Linux package mirrors sometimes fail for a moment (e.g. 403/timeout),
+      # so try up to 3 times before giving up.
       - name: Install ${{ matrix.browser }}
         if: matrix.browser != ''
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps ${{ matrix.browser }} && exit 0
+            echo "Install failed (attempt $attempt), retrying in 20 seconds..."
+            sleep 20
+          done
+          exit 1
 
       - name: Run tests
         run: npx playwright test --project=${{ matrix.project }}
