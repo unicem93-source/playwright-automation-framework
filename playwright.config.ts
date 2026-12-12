@@ -32,9 +32,10 @@ export default defineConfig({
   expect: { timeout: 5_000 },
 
   /* "list" prints progress in the terminal, "html" builds the report.
-     On CI we also add "github", which shows failures inline in the PR. */
+     On CI: "github" shows failures inline in the PR, and "blob" saves raw
+     results that the workflow merges into ONE html report for all browsers. */
   reporter: isCI
-    ? [['list'], ['html', { open: 'never' }], ['github']]
+    ? [['list'], ['github'], ['blob']]
     : [['list'], ['html', { open: 'on-failure' }]],
 
   /* Settings shared by every project below. */

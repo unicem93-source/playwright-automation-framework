@@ -1,0 +1,28 @@
+{
+  "admin": {
+    "username": "admin",
+    "password": "password123"
+  },
+  "newBooking": {
+    "firstname": "Jane",
+    "lastname": "Tester",
+    "totalprice": 150,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2027-01-10",
+      "checkout": "2027-01-15"
+    },
+    "additionalneeds": "Breakfast"
+  },
+  "updatedBooking": {
+    "firstname": "Janet",
+    "lastname": "Updated",
+    "totalprice": 300,
+    "depositpaid": false,
+    "bookingdates": {
+      "checkin": "2027-02-01",
+      "checkout": "2027-02-07"
+    },
+    "additionalneeds": "Late checkout"
+  }
+}
