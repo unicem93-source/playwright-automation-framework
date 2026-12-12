@@ -1,2 +1,145 @@
-# playwright-automation-framework
-Playwright + TypeScript test automation framework: UI &amp; API tests, Page Object Model, cross-browser, GitHub Actions CI/CD
+# Playwright + TypeScript Test Automation Framework
+
+[![Playwright Tests](https://github.com/unicem93-source/playwright-automation-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/unicem93-source/playwright-automation-framework/actions/workflows/playwright.yml)
+[![Test report](https://img.shields.io/badge/test%20report-live-2ea44f)](https://unicem93-source.github.io/playwright-automation-framework/)
+
+An end-to-end and API test automation framework built with **Playwright** and **TypeScript**.
+It tests a demo e-commerce site ([SauceDemo](https://www.saucedemo.com)) through the UI and a
+hotel booking REST API ([Restful Booker](https://restful-booker.herokuapp.com)) directly,
+and runs on every push in **GitHub Actions** across desktop and mobile browsers.
+
+**📊 Latest test report:** https://unicem93-source.github.io/playwright-automation-framework/
+
+---
+
+## Tech stack
+
+| Area | Tool |
+|---|---|
+| Test runner & browser automation | [Playwright Test](https://playwright.dev) |
+| Language | TypeScript (strict mode, type-checked in CI) |
+| UI design pattern | Page Object Model + component objects |
+| Test setup | Playwright custom fixtures |
+| API testing | Playwright `request` fixture (`APIRequestContext`) |
+| Test data | JSON files (data-driven tests) |
+| CI/CD | GitHub Actions (parallel matrix per browser) |
+| Reporting | Playwright HTML report, published to GitHub Pages |
+
+## What is tested
+
+**UI – SauceDemo** (20 tests × 4 browser projects)
+
+| Area | Scenarios |
+|---|---|
+| Login | valid login `@smoke`, 4 data-driven negative cases (empty fields, wrong password, locked-out user), logout, protected page without login |
+| Products | 6 products shown `@smoke`, sort by name Z–A, price low→high and high→low, cart badge on add/remove |
+| Cart | added products listed, remove product, continue shopping |
+| Checkout | full purchase end-to-end `@smoke`, total = item prices + tax, 3 data-driven required-field errors |
+
+**API – Restful Booker** (12 tests)
+
+| Area | Scenarios |
+|---|---|
+| Health & auth | ping `@smoke`, token with valid credentials `@smoke`, no token with invalid credentials |
+| Bookings (CRUD) | create `@smoke`, get by id, list, full update (PUT), partial update (PATCH), delete, 403 without token (update and delete), 404 for unknown id |
+
+**Browsers:** Chromium, Firefox, WebKit (Safari engine) and a mobile viewport (Pixel 7).
+
+## Project structure
+
+```
+├── .github/workflows/playwright.yml  # CI pipeline
+├── api/
+│   ├── BookingApi.ts                 # API client (the "page object" for the API)
+│   └── types.ts                      # TypeScript types for API data
+├── fixtures/
+│   └── test.ts                       # custom fixtures: page objects, logged-in state, API client
+├── pages/
+│   ├── components/Header.ts          # header shared by all logged-in pages
+│   ├── LoginPage.ts
+│   ├── InventoryPage.ts
+│   ├── CartPage.ts
+│   └── CheckoutPage.ts
+├── test-data/                        # JSON test data
+│   ├── users.json
+│   ├── checkout.json
+│   └── bookings.json
+├── tests/
+│   ├── ui/                           # UI specs (run in every browser project)
+│   └── api/                          # API specs (run once, no browser)
+├── playwright.config.ts
+└── tsconfig.json
+```
+
+## Design decisions
+
+- **Page Object Model.** Locators and actions live in page classes; tests only describe behaviour and
+  assertions. When the UI changes, one file is updated instead of many tests. Page objects never
+  contain `expect` – assertions belong to tests.
+- **Component object for the header.** The cart link, badge and menu appear on every logged-in page, so
+  they are defined once in `Header` and reused by each page object (composition over inheritance).
+- **Stable locators with `data-test`.** `testIdAttribute` is set to `data-test`, so `getByTestId()`
+  uses attributes made for testing instead of CSS classes or text that change with design updates.
+- **Custom fixtures instead of `beforeEach` boilerplate.** Tests ask for what they need
+  (`{ loginPage, cartPage }`), and the `loggedInPage` fixture logs in before the test starts.
+  Every test gets fresh objects, so tests stay independent and can run in parallel.
+- **Data-driven tests.** Negative scenarios are rows in JSON files. Adding a case means adding data,
+  not code.
+- **Separate API project.** API tests don't need a browser, so they run once in their own project
+  with their own `baseURL` and JSON headers – not once per browser.
+- **Independent API tests.** Each test creates its own booking in `beforeEach`, so tests can run in
+  any order and in parallel on a shared public API.
+- **Assert real behaviour, document quirks.** Restful Booker returns `200` for bad credentials and
+  `201` for delete. The tests assert what the API actually does and comment on it, the way a tester
+  would report a finding.
+- **Different settings for local and CI.** Locally only Chromium + API run with 2 workers (light on a
+  laptop). On CI every project runs, with 2 retries and traces, screenshots and videos for failures.
+- **Fast, parallel CI.** A type check runs first and fails in seconds on broken code. Then each
+  browser runs as its own parallel job that installs only its browser. The results are merged into
+  one HTML report and published to GitHub Pages from `main`.
+
+## Getting started
+
+**Prerequisites:** Node.js 20+ and Git.
+
+```bash
+git clone https://github.com/unicem93-source/playwright-automation-framework.git
+cd playwright-automation-framework
+npm ci
+npx playwright install chromium
+```
+
+## Running tests
+
+| Command | What it does |
+|---|---|
+| `npm test` | All tests (locally: Chromium + API) |
+| `npm run test:smoke` | Only tests tagged `@smoke` |
+| `npm run test:api` | Only API tests |
+| `npm run test:ui-tests` | Only UI tests in Chromium |
+| `npm run test:headed` | UI tests with a visible browser |
+| `npm run test:debug` | Step through tests with the Playwright Inspector |
+| `npm run ui` | Playwright UI mode (watch, time-travel debugging) |
+| `npm run report` | Open the last HTML report |
+| `npm run typecheck` | TypeScript type check |
+
+Run every browser locally (like CI): install the browsers with `npx playwright install`, then
+run with `CI=true npx playwright test` (in PowerShell: `$env:CI='true'; npx playwright test`).
+
+## CI pipeline
+
+```
+push / pull request
+        │
+   Type check ──► Tests (chromium | firefox | webkit | mobile-chrome | api)  ← parallel jobs
+                                   │
+                         Merge into one HTML report ──► GitHub Pages (main only)
+```
+
+The HTML report is also attached to every run under **Actions → run → Artifacts**.
+
+## Roadmap
+
+- [ ] Load tests with k6
+- [ ] Lighthouse performance and accessibility checks
+- [ ] AI-generated summary of test results
