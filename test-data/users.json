@@ -1,6 +1,6 @@
 {
   "standardUser": {
-    "username": "standard_user",
+    "username": "problem_user",
     "password": "secret_sauce"
   },
   "invalidLogins": [
