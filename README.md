@@ -81,8 +81,8 @@ SauceDemo, stay green.
   coincidence, because the broken form always shows that message. Other tests catch the defect,
   which is why each feature is checked from more than one angle.
 - **It also found a weak spot in the suite.** "Order total" timed out after 30 s instead of failing
-  fast, because it read the price before confirming it had reached the overview page. Asserting
-  the page title first would make it fail in 5 s with a clear message.
+  fast, because it read the price before confirming it had reached the overview page.
+  Fixed in #8: the test now asserts the page title first, so it fails in 5 s with a clear message.
 
 **Reproduce it yourself** (CI logs expire after 90 days):
 
