@@ -45,6 +45,53 @@ and runs on every push in **GitHub Actions** across desktop and mobile browsers.
 
 **Browsers:** Chromium, Firefox, WebKit (Safari engine) and a mobile viewport (Pixel 7).
 
+## Do the tests actually catch bugs? (seeded-bug demo)
+
+A green test suite only has value if it turns red when the app breaks. To prove that, the
+[`demo/seeded-bug`](https://github.com/unicem93-source/playwright-automation-framework/tree/demo/seeded-bug)
+branch introduces a known bug and shows the suite catching it.
+
+**The seeded bug.** SauceDemo ships a `problem_user` that its creators deliberately built with
+real defects. The demo branch changes **one line of test data** and **no test code**:
+
+```diff
+  "standardUser": {
+-   "username": "standard_user",
++   "username": "problem_user",
+```
+
+**The result** ([failing CI run](https://github.com/unicem93-source/playwright-automation-framework/actions/runs/49044715938)):
+the same **8 of 20 UI tests fail in every browser** (Chromium, Firefox, WebKit, mobile), failing
+on every retry, so they are real, repeatable failures, not flakiness. The API tests, which don't use
+SauceDemo, stay green.
+
+| Defect in `problem_user`'s shop | Caught by | Failure message |
+|---|---|---|
+| Sorting has no effect | all 3 sorting tests | expected order ≠ order on the page |
+| "Remove" doesn't remove the product | cart badge test | expected badge `"1"`, received `"2"` |
+| Last Name field doesn't keep its value | purchase, order total and 2 required-field tests | stuck on "Your Information" with `Last Name is required` |
+
+**What this proves**
+
+- **The tests check behaviour, not just that pages load.** Login still works for `problem_user`,
+  and the login tests correctly stay green. Only the tests for the broken features fail.
+- **Failures point to the cause.** Each assertion compares an expected and an actual value
+  (badge `1` vs `2`, sorted vs unsorted list), so the report explains *what* is wrong.
+- **One test can't catch everything.** "Error when last name missing" *passes* with the bug, by
+  coincidence, because the broken form always shows that message. Other tests catch the defect,
+  which is why each feature is checked from more than one angle.
+- **It also found a weak spot in the suite.** "Order total" timed out after 30 s instead of failing
+  fast, because it read the price before confirming it had reached the overview page. Asserting
+  the page title first would make it fail in 5 s with a clear message.
+
+**Reproduce it yourself** (CI logs expire after 90 days):
+
+```bash
+git checkout demo/seeded-bug
+npx playwright test --project=chromium   # expect: 8 failed, 12 passed
+git checkout main
+```
+
 ## Project structure
 
 ```
