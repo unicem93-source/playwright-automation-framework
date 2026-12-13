@@ -23,6 +23,7 @@ test.describe('Checkout', () => {
 
   test('order total equals item prices plus tax', async ({ checkoutPage }) => {
     await checkoutPage.fillInformation(checkoutData.customer);
+    await expect(checkoutPage.title).toHaveText('Checkout: Overview');
 
     const prices = await checkoutPage.getItemPrices();
     const subtotal = await checkoutPage.getSubtotal();
