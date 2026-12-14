@@ -1,7 +1,7 @@
 # Playwright + TypeScript Test Automation Framework
 
 [![Playwright Tests](https://github.com/unicem93-source/playwright-automation-framework/actions/workflows/playwright.yml/badge.svg)](https://github.com/unicem93-source/playwright-automation-framework/actions/workflows/playwright.yml)
-[![Test report](https://img.shields.io/badge/test%20report-live-2ea44f)](https://unicem93-source.github.io/playwright-automation-framework/)
+[![Test run history](https://img.shields.io/badge/test%20run%20history-live-2ea44f)](https://unicem93-source.github.io/playwright-automation-framework/)
 
 An end-to-end and API test automation framework built with **Playwright** and **TypeScript**.
 It tests **three targets**:
@@ -15,7 +15,12 @@ It tests **three targets**:
 It runs on every push and pull request in **GitHub Actions** across desktop and mobile browsers.
 The shop suite also runs every night.
 
-**📊 Latest test report:** https://unicem93-source.github.io/playwright-automation-framework/
+**📊 Test run history:** https://unicem93-source.github.io/playwright-automation-framework/
+
+Every CI run (pushes, pull requests and the nightly run) is listed there with its totals (tests,
+passed, failed, flaky, skipped) and a link to its full Playwright report. Highlights include the
+[seeded-bug run](#do-the-tests-actually-catch-bugs-seeded-bug-demo), the run where flaky tests were
+found, and the all-green run after bug triage.
 
 ---
 
@@ -31,7 +36,7 @@ The shop suite also runs every night.
 | Test data | JSON files (data-driven tests) |
 | Accessibility | [`@axe-core/playwright`](https://github.com/dequelabs/axe-core-npm) (WCAG 2.1 AA) |
 | CI/CD | GitHub Actions (parallel matrix per browser) |
-| Reporting | Playwright HTML report, published to GitHub Pages |
+| Reporting | Playwright HTML + JSON reports; test run history on GitHub Pages |
 
 ## What is tested
 
@@ -151,6 +156,7 @@ git checkout main
 │   ├── ui/                           # UI specs (run in every browser project)
 │   ├── api/                          # API specs (run once, no browser)
 │   └── kstreet/                      # shop specs (5 shop projects)
+├── scripts/publish-report.mjs        # adds a CI run to the test run history page
 ├── playwright.config.ts
 └── tsconfig.json
 ```
@@ -188,7 +194,11 @@ git checkout main
   Android projects run, with 2 workers (light on a laptop). On CI every project runs, with 2 retries and traces, screenshots and videos for failures.
 - **Fast, parallel CI.** A type check runs first and fails in seconds on broken code. Then each
   browser runs as its own parallel job that installs only its browser. The results are merged into
-  one HTML report and published to GitHub Pages from `main`.
+  one HTML report.
+- **A report history, not just the latest report.** Every run's report is kept in its own folder on
+  the `gh-pages` branch, and a table page shows the totals of each run. A small Node script
+  (no extra packages) reads Playwright's JSON report, keeps the newest 20 runs plus pinned
+  highlights, and rebuilds the page. CI commits there as `github-actions[bot]`, never on `main`.
 
 ## Getting started
 
@@ -227,13 +237,16 @@ push / pull request / nightly (02:00 IST)
    Type check ──► Tests      (chromium | firefox | webkit | mobile-chrome | api)      ← parallel jobs
               └─► Shop tests (kstreet-chromium | -firefox | -webkit | -android | -iphone)
                                    │
-                         Merge into one HTML report ──► GitHub Pages (main only)
+                 Merge into one HTML report + JSON totals
+                                   │
+                 Publish to test run history (gh-pages branch ──► GitHub Pages)
 ```
 
 The nightly run catches changes on the live shop even on days with no code change. The shop URL
 can be changed for a manual run (**Actions → Run workflow → kstreet_url**).
 
-The HTML report is also attached to every run under **Actions → run → Artifacts**.
+Each run's page in **Actions** links to its report in the history. The HTML report is also
+attached to every run under **Actions → run → Artifacts** (kept for 30 days).
 
 ## Roadmap
 
