@@ -16,9 +16,9 @@ export class ProductPage {
   constructor(page: Page) {
     this.page = page;
     this.heading = page.getByRole('heading', { level: 1 });
-    // TODO 1: price      -> data-testid "product-detail-price"
-    // TODO 2: addToCartButton -> the button with the name "Add to cart"
-    // TODO 3: addStatus  -> data-testid "add-status"
+    this.price = page.getByTestId('product-detail-price');
+    this.addToCartButton = page.getByRole('button', { name: 'Add to cart' });
+    this.addStatus = page.getByTestId('add-status');
   }
 
   async goto(slug: string) {
@@ -26,7 +26,7 @@ export class ProductPage {
   }
 
   async selectSize(size: Size) {
-    // TODO 4: check the size radio input: input[name="size"][value="M"] (use the size variable)
+       await this.page.locator(`input[name="size"][value="${size}"]`).check();
   }
 
   async addToCart(size: Size) {
