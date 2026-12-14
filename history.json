@@ -1,5 +1,58 @@
 [
   {
+    "runId": "49409010484",
+    "date": "2026-12-14T22:29:22.201Z",
+    "durationMin": 2,
+    "trigger": "PR #11",
+    "branch": "feat/report-history",
+    "commit": "fe13f0d",
+    "runUrl": "https://github.com/unicem93-source/playwright-automation-framework/actions/runs/49409010484",
+    "pinned": false,
+    "note": "",
+    "totals": {
+      "total": 777,
+      "passed": 624,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 153
+    },
+    "targets": {
+      "Restful Booker API": {
+        "total": 12,
+        "passed": 12,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0
+      },
+      "SauceDemo UI": {
+        "total": 80,
+        "passed": 80,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0
+      },
+      "K Street shop": {
+        "total": 685,
+        "passed": 532,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 153
+      }
+    },
+    "projects": [
+      "api",
+      "chromium",
+      "firefox",
+      "kstreet-android",
+      "kstreet-chromium",
+      "kstreet-firefox",
+      "kstreet-iphone",
+      "kstreet-webkit",
+      "mobile-chrome",
+      "webkit"
+    ]
+  },
+  {
     "runId": "49403235908",
     "date": "2026-12-14T21:59:19.570Z",
     "durationMin": 16,
