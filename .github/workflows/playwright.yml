@@ -71,8 +71,8 @@ jobs:
         if: matrix.browser != ''
         run: |
           for attempt in 1 2 3; do
-            timeout 5m npx playwright install --with-deps ${{ matrix.browser }} && exit 0
-            echo "Install failed or took over 5 min (attempt $attempt), retrying in 20 seconds..."
+            npx playwright install --with-deps ${{ matrix.browser }} && exit 0
+            echo "Install failed (attempt $attempt), retrying in 20 seconds..."
             sleep 20
           done
           exit 1
@@ -124,8 +124,8 @@ jobs:
       - name: Install ${{ matrix.browser }}
         run: |
           for attempt in 1 2 3; do
-            timeout 5m npx playwright install --with-deps ${{ matrix.browser }} && exit 0
-            echo "Install failed or took over 5 min (attempt $attempt), retrying in 20 seconds..."
+            npx playwright install --with-deps ${{ matrix.browser }} && exit 0
+            echo "Install failed (attempt $attempt), retrying in 20 seconds..."
             sleep 20
           done
           exit 1
