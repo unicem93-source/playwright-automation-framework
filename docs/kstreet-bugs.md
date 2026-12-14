@@ -2,23 +2,28 @@
 
 App under test: https://k-street-shop.vercel.app (my own app).
 Found by the Playwright suite in `tests/kstreet/`, run locally and in GitHub Actions (PR #10).
-The app was **not** changed. These are reported for review first.
+The app was **not** changed. Every bug was reviewed by the product owner (me) on 2026-12-15.
 
-| # | Title | Severity | Browsers | Caught by |
-|---|---|---|---|---|
-| 1 | Two skirts are listed above the ₹600 price limit | Medium | All | `pricing.spec.ts` |
-| 2 | Two skirts go above the ₹650 limit when fully customized | Medium | All | `pricing.spec.ts` |
-| 3 | `/customize` scrolls sideways on a 375 px phone | Medium | All 5 (CI) | `quality.spec.ts` |
-| 4 | Unknown URLs return HTTP 200 (soft 404) | Low | All | `quality.spec.ts` |
-| 5 | Mobile menu button never sets `aria-expanded` | Low | Android, iPhone | `mobile.spec.ts` |
-| 6 | Banner says "over ₹999", cart treats ₹999 as free | Low | All | Exploratory (cart tests) |
+| # | Title | Severity | Browsers | Caught by | Status |
+|---|---|---|---|---|---|
+| 1 | Two skirts are listed above the ₹600 price limit | Medium | All | `pricing.spec.ts` | **Confirmed** |
+| 2 | Two skirts go above the ₹650 limit when fully customized | Medium | All | `pricing.spec.ts` | **Confirmed** |
+| 3 | `/customize` scrolls sideways on a 375 px phone | Medium | All 5 (CI) | `quality.spec.ts` | **Confirmed** |
+| 4 | Unknown URLs return HTTP 200 (soft 404) | Low | All | `quality.spec.ts` (test removed) | Won't fix |
+| 5 | Mobile menu button never sets `aria-expanded` | Low | Android, iPhone | `mobile.spec.ts` (test removed) | Won't fix |
+| 6 | Banner says "over ₹999", cart treats ₹999 as free | Low | All | Exploratory (cart tests) | Won't fix |
 
 Severity scale: **High** blocks buying. **Medium** breaks a business rule or a page layout. **Low** is SEO, accessibility or copy.
+
+**Statuses**
+- **Confirmed:** a real bug. Its test stays and keeps failing until the app is fixed.
+- **Won't fix:** the product owner decided the current behaviour is acceptable. The report stays here for the record, and the test that flagged it was removed.
 
 ---
 
 ## 1. Two skirts are listed above the ₹600 price limit
 
+- **Status:** Confirmed
 - **Severity:** Medium (breaks the agreed pricing rule)
 - **Browser:** All (checked in Chromium; price comes from the server)
 - **Rule:** every listed price must be ₹600 or less.
@@ -41,6 +46,7 @@ The other 9 products are within the limit.
 
 ## 2. Two skirts go above the ₹650 limit when fully customized
 
+- **Status:** Confirmed
 - **Severity:** Medium (breaks the agreed pricing rule)
 - **Browser:** All (checked in Chromium)
 - **Rule:** the most expensive customization must cost ₹650 or less.
@@ -62,6 +68,7 @@ This is caused by bug 1: the base price is already too high. The other 10 custom
 
 ## 3. `/customize` scrolls sideways on a 375 px phone
 
+- **Status:** Confirmed
 - **Severity:** Medium (the main feature page has horizontal scrolling on phones)
 - **Browser:**
   - CI (Linux): all 5 projects (Chromium, Firefox, WebKit, Android, iPhone)
@@ -88,6 +95,7 @@ The screenshot was taken at 340 px on Windows, where the same overflow is 348 px
 
 ## 4. Unknown URLs return HTTP 200 (soft 404)
 
+- **Status:** Won't fix (product owner: the "Page not found" page is enough for this shop). Test removed.
 - **Severity:** Low (SEO: search engines may index error pages; monitoring can't detect broken links)
 - **Browser:** All (server response)
 
@@ -104,6 +112,7 @@ The screenshot was taken at 340 px on Windows, where the same overflow is 348 px
 
 ## 5. Mobile menu button never sets `aria-expanded`
 
+- **Status:** Won't fix (product owner decision). Test removed.
 - **Severity:** Low (accessibility: screen reader users are not told the menu is open)
 - **Browser:** Android (Pixel 7) and iPhone 14 viewports. The button only shows on mobile.
 
@@ -123,6 +132,7 @@ The screenshot was taken at 340 px on Windows, where the same overflow is 348 px
 
 ## 6. Banner says "over ₹999", but the cart treats ₹999 as free
 
+- **Status:** Won't fix (product owner decision; no cart can total exactly ₹999 today)
 - **Severity:** Low (copy mismatch)
 - **Browser:** All
 

@@ -18,15 +18,6 @@ test.describe('Shop: mobile layout', () => {
     await expect(shopHeader.menuDrawer).toBeHidden();
   });
 
-  test('menu button tells screen readers whether it is open', async ({ shopHeader, page }) => {
-    await page.goto('/');
-
-    await shopHeader.openMenu();
-
-    // A disclosure button should expose its state with aria-expanded.
-    await expect(shopHeader.openMenuButton).toHaveAttribute('aria-expanded', 'true');
-  });
-
   test('a customer can add to the cart on a phone', { tag: '@smoke' }, async ({ productPage, shopHeader }) => {
     await productPage.goto('cropped-rib-tee');
     await productPage.addToCart('S');

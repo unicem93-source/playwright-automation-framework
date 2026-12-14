@@ -53,7 +53,7 @@ The shop suite also runs every night.
 
 **Browsers:** Chromium, Firefox, WebKit (Safari engine) and a mobile viewport (Pixel 7).
 
-**UI – K Street shop** (139 tests per project × 5 projects; some run only where they make sense)
+**UI – K Street shop** (137 tests per project × 5 projects; some run only where they make sense)
 
 | Area | Scenarios |
 |---|---|
@@ -65,15 +65,16 @@ The shop suite also runs every night.
 | Deep links | 12 pages load directly and after a refresh, unknown URL shows "Page not found" |
 | Mobile | menu opens and navigates, add to cart on a phone `@smoke`, grid fits the screen |
 | Pricing rule | listed price ≤ ₹600, most expensive customization ≤ ₹650 |
-| Quality (every page) | no console errors, no failed requests, no broken links, no sideways scroll at 375 px, axe WCAG 2.1 AA, real 404 status |
+| Quality (every page) | no console errors, no failed requests, no broken links, no sideways scroll at 375 px, axe WCAG 2.1 AA |
 
 **Shop projects:** Chromium, Firefox, WebKit, Android (Pixel 7) and iPhone 14.
 The address comes from `KSTREET_URL` (default: the live site), so the same tests can run against
 a preview or local build.
 
-**Bugs found:** 6 real app bugs, written up with steps, expected vs actual and screenshots in
-[docs/kstreet-bugs.md](docs/kstreet-bugs.md). The tests for them fail on purpose until the app is
-fixed. No load or performance tests are run against the live site.
+**Bugs found:** 6 reported, written up with steps, expected vs actual and screenshots in
+[docs/kstreet-bugs.md](docs/kstreet-bugs.md). After triage by the product owner, **3 are
+confirmed** (pricing rule ×2, sideways scroll on phones) and 3 were closed as "won't fix". The
+tests for the confirmed bugs fail on purpose until the app is fixed. No load or performance tests are run against the live site.
 
 ## Do the tests actually catch bugs? (seeded-bug demo)
 

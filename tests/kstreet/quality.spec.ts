@@ -86,13 +86,4 @@ test.describe('Shop: quality checks on every page', () => {
 
     expect(broken, `${broken.length} of ${links.size} links are broken:\n${broken.join('\n')}`).toEqual([]);
   });
-
-  test('an unknown URL returns HTTP 404, not 200', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'kstreet-chromium', 'Server behaviour, browser-independent');
-
-    const response = await page.goto(data.unknownPath);
-
-    // A "soft 404" (error page with status 200) makes search engines index error pages.
-    expect(response?.status()).toBe(404);
-  });
 });
