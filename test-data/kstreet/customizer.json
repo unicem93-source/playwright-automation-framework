@@ -1,0 +1,35 @@
+{
+  "slug": "design-your-own-tee",
+  "basePrice": 449,
+  "textExtra": 30,
+  "textMaxLength": 20,
+  "colours": [
+    { "label": "White", "extra": 0, "fill": "#f7f6f2" },
+    { "label": "Black", "extra": 0, "fill": "#1f1f24" },
+    { "label": "Heather grey", "extra": 0, "fill": "#9a9ca3" },
+    { "label": "Navy", "extra": 0, "fill": "#1f2f55" },
+    { "label": "Sage green", "extra": 20, "fill": "#9db59a" },
+    { "label": "Coral", "extra": 20, "fill": "#f27c6b" }
+  ],
+  "sleeves": [
+    { "label": "Half sleeve", "extra": 0, "previewTestId": "sleeves-half" },
+    { "label": "Crop top", "extra": 0, "previewTestId": "sleeves-crop" },
+    { "label": "Full sleeve", "extra": 20, "previewTestId": "sleeves-full" }
+  ],
+  "designs": [
+    { "label": "None", "extra": 0, "previewTestId": "design-none" },
+    { "label": "Ribbon bow", "extra": 30, "previewTestId": "design-ribbon" },
+    { "label": "Checkerboard", "extra": 30, "previewTestId": "design-checkerboard" },
+    { "label": "Cherries", "extra": 30, "previewTestId": "design-cherries" },
+    { "label": "Y2K sparkles", "extra": 50, "previewTestId": "design-y2k-sparkles" },
+    { "label": "Varsity 07", "extra": 50, "previewTestId": "design-varsity" },
+    { "label": "Butterfly", "extra": 50, "previewTestId": "design-butterfly" }
+  ],
+  "combo": {
+    "colour": "Coral",
+    "sleeve": "Full sleeve",
+    "design": "Butterfly",
+    "text": "HELLO",
+    "expectedPrice": 569
+  }
+}

@@ -5,7 +5,16 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Nightly full regression on main: 20:30 UTC = 02:00 India time.
+  # It only visits pages like a normal user; it is not a load test.
+  schedule:
+    - cron: '30 20 * * *'
   workflow_dispatch: # allows a manual run from the Actions tab
+    inputs:
+      kstreet_url:
+        description: 'K Street shop URL to test (leave empty for the live site)'
+        required: false
+        default: ''
 
 # If a new commit is pushed to the same branch, cancel the older run.
 concurrency:
@@ -80,10 +89,62 @@ jobs:
           path: blob-report/
           retention-days: 7
 
+  # 2b) K Street shop (my own app): a separate job, so a shop bug never turns
+  #     the SauceDemo/API jobs red, and the other way round.
+  kstreet:
+    name: Shop tests (${{ matrix.project }})
+    needs: typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: kstreet-chromium
+            browser: chromium
+          - project: kstreet-firefox
+            browser: firefox
+          - project: kstreet-webkit
+            browser: webkit
+          - project: kstreet-android
+            browser: chromium
+          - project: kstreet-iphone
+            browser: webkit
+    env:
+      # Empty on push/PR/nightly -> the config falls back to the live URL.
+      KSTREET_URL: ${{ github.event.inputs.kstreet_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+
+      - name: Install ${{ matrix.browser }}
+        run: |
+          for attempt in 1 2 3; do
+            npx playwright install --with-deps ${{ matrix.browser }} && exit 0
+            echo "Install failed (attempt $attempt), retrying in 20 seconds..."
+            sleep 20
+          done
+          exit 1
+
+      - name: Run shop tests
+        run: npx playwright test --project=${{ matrix.project }}
+
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ matrix.project }}
+          path: blob-report/
+          retention-days: 7
+
   # 3) Merge the results of all projects into one HTML report.
   report:
     name: HTML report
-    needs: test
+    needs: [test, kstreet]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

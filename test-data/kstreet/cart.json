@@ -1,0 +1,34 @@
+{
+  "freeShippingThreshold": 999,
+  "shippingFee": 49,
+  "note": "Every price ends in 9 and every customizer extra is a multiple of 10, so a cart total of exactly ₹999 cannot be built (2 items end in 8, 3 in 7, ...). ₹998 is the closest total below the threshold; ₹1,028 is the closest one above it that uses plain products.",
+  "shippingScenarios": [
+    {
+      "case": "₹449, well below the threshold",
+      "lines": [{ "productId": "everyday-oversized-tee", "size": "M", "quantity": 1 }],
+      "subtotal": 449,
+      "shipping": 49,
+      "total": 498,
+      "nudge": "Add ₹550 more for free shipping."
+    },
+    {
+      "case": "₹998, ₹1 below the threshold",
+      "lines": [{ "productId": "ringer-boxy-tee", "size": "M", "quantity": 2 }],
+      "subtotal": 998,
+      "shipping": 49,
+      "total": 1047,
+      "nudge": "Add ₹1 more for free shipping."
+    },
+    {
+      "case": "₹1,028, above the threshold",
+      "lines": [
+        { "productId": "ringer-boxy-tee", "size": "M", "quantity": 1 },
+        { "productId": "varsity-07-tee", "size": "M", "quantity": 1 }
+      ],
+      "subtotal": 1028,
+      "shipping": 0,
+      "total": 1028,
+      "nudge": null
+    }
+  ]
+}

@@ -12,6 +12,13 @@ const isCI = !!process.env.CI;
 const UI_BASE_URL = 'https://www.saucedemo.com';
 const API_BASE_URL = 'https://restful-booker.herokuapp.com';
 
+/* K Street shop: my own web app. Override with KSTREET_URL to test another
+   deploy (preview, staging, localhost) without changing any code. */
+const KSTREET_BASE_URL = process.env.KSTREET_URL || 'https://k-street-shop.vercel.app';
+
+/* Projects that run on a local laptop. Everything else runs only on CI. */
+const LOCAL_PROJECTS = ['chromium', 'api', 'kstreet-chromium', 'kstreet-android'];
+
 export default defineConfig({
   testDir: './tests',
 
@@ -85,8 +92,38 @@ export default defineConfig({
         },
       },
     },
+
+    /* ---------- K Street shop (my own app) ---------- */
+    /* Kept separate from SauceDemo: own folder, own baseURL, own projects.
+       The shop uses data-testid (SauceDemo uses data-test), so override it. */
+    {
+      name: 'kstreet-chromium',
+      testDir: './tests/kstreet',
+      use: { ...devices['Desktop Chrome'], baseURL: KSTREET_BASE_URL, testIdAttribute: 'data-testid' },
+    },
+    {
+      name: 'kstreet-firefox',
+      testDir: './tests/kstreet',
+      use: { ...devices['Desktop Firefox'], baseURL: KSTREET_BASE_URL, testIdAttribute: 'data-testid' },
+    },
+    {
+      name: 'kstreet-webkit',
+      testDir: './tests/kstreet',
+      use: { ...devices['Desktop Safari'], baseURL: KSTREET_BASE_URL, testIdAttribute: 'data-testid' },
+    },
+    {
+      name: 'kstreet-android',
+      testDir: './tests/kstreet',
+      use: { ...devices['Pixel 7'], baseURL: KSTREET_BASE_URL, testIdAttribute: 'data-testid' },
+    },
+    {
+      name: 'kstreet-iphone',
+      testDir: './tests/kstreet',
+      use: { ...devices['iPhone 14'], baseURL: KSTREET_BASE_URL, testIdAttribute: 'data-testid' },
+    },
   ].filter((project) =>
-    /* Locally (weak laptop) run only chromium + api. On CI run everything. */
-    isCI ? true : ['chromium', 'api'].includes(project.name),
+    /* Locally (weak laptop) run only the Chromium-based projects + api.
+       On CI run everything. */
+    isCI ? true : LOCAL_PROJECTS.includes(project.name),
   ),
 });
