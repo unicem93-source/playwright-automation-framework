@@ -47,12 +47,21 @@ export const test = base.extend<ShopFixtures>({
   shopHeader: async ({ page }, use) => use(new ShopHeader(page)),
 
   seedCart: async ({ page }, use) => {
+    let seedId = 0;
     await use(async (lines) => {
-      // localStorage belongs to a site, so open the site first, then write.
-      await page.goto('/');
-      await page.evaluate((cartLines) => {
-        localStorage.setItem('shop-cart-v1', JSON.stringify({ version: 1, lines: cartLines }));
-      }, lines);
+      // addInitScript runs BEFORE any app code on the next page load, so the
+      // app starts with this cart. (Writing it after the page had loaded was
+      // a race: on WebKit the app saved its empty cart over ours.)
+      // Each seed is applied once, so the app can change the cart afterwards.
+      const id = `seed-${++seedId}`;
+      await page.addInitScript(
+        ({ cartLines, seedKey }) => {
+          if (sessionStorage.getItem(seedKey)) return;
+          localStorage.setItem('shop-cart-v1', JSON.stringify({ version: 1, lines: cartLines }));
+          sessionStorage.setItem(seedKey, 'done');
+        },
+        { cartLines: lines, seedKey: id },
+      );
     });
   },
 });

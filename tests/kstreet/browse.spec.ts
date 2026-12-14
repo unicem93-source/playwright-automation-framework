@@ -48,8 +48,14 @@ test.describe('Shop: browse, filter and sort', () => {
     await shopPage.sortBy('price-asc');
     await expect(page).toHaveURL(/sort=price-asc/);
 
-    const prices = (await shopPage.getCards()).map((card) => card.price);
-    expect(prices).toEqual([...prices].sort((a, b) => a - b));
+    // The URL can update a moment before the cards re-order (seen on WebKit),
+    // so poll until the list is sorted instead of reading it once.
+    await expect
+      .poll(async () => {
+        const prices = (await shopPage.getCards()).map((card) => card.price);
+        return prices.every((price, i) => i === 0 || prices[i - 1] <= price);
+      })
+      .toBe(true);
   });
 
   test('sort by price: high to low', async ({ shopPage, page }) => {
@@ -57,7 +63,11 @@ test.describe('Shop: browse, filter and sort', () => {
     await shopPage.sortBy('price-desc');
     await expect(page).toHaveURL(/sort=price-desc/);
 
-    const prices = (await shopPage.getCards()).map((card) => card.price);
-    expect(prices).toEqual([...prices].sort((a, b) => b - a));
+    await expect
+      .poll(async () => {
+        const prices = (await shopPage.getCards()).map((card) => card.price);
+        return prices.every((price, i) => i === 0 || prices[i - 1] >= price);
+      })
+      .toBe(true);
   });
 });
