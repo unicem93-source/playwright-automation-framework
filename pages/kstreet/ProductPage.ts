@@ -12,6 +12,7 @@ export class ProductPage {
   readonly price: Locator;
   readonly addToCartButton: Locator;
   readonly addStatus: Locator;
+  readonly sizeError: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -19,6 +20,8 @@ export class ProductPage {
     this.price = page.getByTestId('product-detail-price');
     this.addToCartButton = page.getByRole('button', { name: 'Add to cart' });
     this.addStatus = page.getByTestId('add-status');
+    // "Please choose a size." appears as an alert when no size is selected.
+    this.sizeError = page.getByRole('alert').filter({ hasText: 'size' });
   }
 
   async goto(slug: string) {

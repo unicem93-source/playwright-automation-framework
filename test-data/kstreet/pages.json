@@ -1,0 +1,17 @@
+{
+  "pages": [
+    { "name": "home", "path": "/", "heading": "Seoul-street style" },
+    { "name": "shop", "path": "/shop", "heading": "All products" },
+    { "name": "shop filtered", "path": "/shop?category=skirts&style=denim", "heading": "Midi skirts: Denim" },
+    { "name": "shop sorted", "path": "/shop?sort=price-asc", "heading": "All products" },
+    { "name": "product", "path": "/product/varsity-07-tee", "heading": "Varsity 07 Graphic Tee" },
+    { "name": "customize studio", "path": "/customize", "heading": "Customize studio" },
+    { "name": "customizer", "path": "/customize/design-your-own-tee", "heading": "Design your own tee" },
+    { "name": "cart", "path": "/cart", "heading": "Your cart is empty" },
+    { "name": "checkout", "path": "/checkout", "heading": "Your cart is empty" },
+    { "name": "order confirmation", "path": "/order-confirmation", "heading": "No recent order" },
+    { "name": "log in", "path": "/account/login", "heading": "Log in" },
+    { "name": "sign up", "path": "/account/signup", "heading": "Create account" }
+  ],
+  "unknownPath": "/this-page-does-not-exist"
+}

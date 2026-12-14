@@ -1,0 +1,5 @@
+{
+  "note": "Business rule agreed on 2026-12-15: no product is listed above ₹600, and even the most expensive customization stays at or below ₹650.",
+  "maxListedPrice": 600,
+  "maxCustomizedPrice": 650
+}

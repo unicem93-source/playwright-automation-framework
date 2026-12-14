@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Test Shopper",
+    "email": "shopper@example.com",
+    "address": "1 Test Street",
+    "city": "Mumbai",
+    "pin": "400001"
+  },
+  "requiredErrors": {
+    "summary": "Please fix 5 fields below.",
+    "name": "Please enter your full name.",
+    "email": "Please enter your email address.",
+    "address": "Please enter your address.",
+    "city": "Please enter your city.",
+    "pin": "Please enter your PIN code."
+  },
+  "invalidInputs": [
+    { "case": "email without @", "field": "email", "value": "shopper.example.com", "error": "Please enter a valid email, like name@example.com." },
+    { "case": "email without domain", "field": "email", "value": "shopper@", "error": "Please enter a valid email, like name@example.com." },
+    { "case": "PIN with 2 digits", "field": "pin", "value": "12", "error": "PIN code must be exactly 6 digits." },
+    { "case": "PIN with letters", "field": "pin", "value": "ABC123", "error": "PIN code must be exactly 6 digits." }
+  ]
+}

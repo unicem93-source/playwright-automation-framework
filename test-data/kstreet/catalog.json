@@ -1,0 +1,40 @@
+{
+  "products": [
+    { "slug": "everyday-oversized-tee", "name": "Everyday Oversized Tee", "category": "tshirts", "style": "oversized", "price": 449 },
+    { "slug": "ringer-boxy-tee", "name": "Ringer Boxy Tee", "category": "tshirts", "style": "oversized", "price": 499 },
+    { "slug": "ribbon-baby-tee", "name": "Ribbon Baby Tee", "category": "tshirts", "style": "crop", "price": 499 },
+    { "slug": "cropped-rib-tee", "name": "Cropped Rib Tee", "category": "tshirts", "style": "crop", "price": 399 },
+    { "slug": "varsity-07-tee", "name": "Varsity 07 Graphic Tee", "category": "tshirts", "style": "graphic", "price": 529 },
+    { "slug": "pleated-tennis-midi", "name": "Pleated Tennis Midi Skirt", "category": "skirts", "style": "pleated", "price": 579 },
+    { "slug": "check-pleated-midi", "name": "Check Pleated Midi Skirt", "category": "skirts", "style": "pleated", "price": 629 },
+    { "slug": "denim-button-midi", "name": "Button-Front Denim Midi", "category": "skirts", "style": "denim", "price": 549 },
+    { "slug": "front-slit-denim-midi", "name": "Front-Slit Denim Midi", "category": "skirts", "style": "denim", "price": 579 },
+    { "slug": "satin-slip-midi", "name": "Satin Slip Midi Skirt", "category": "skirts", "style": "satin", "price": 579 },
+    { "slug": "lace-trim-slip-midi", "name": "Lace-Trim Slip Midi", "category": "skirts", "style": "satin", "price": 629 }
+  ],
+  "customizable": [
+    "design-your-own-tee",
+    "everyday-oversized-tee",
+    "ringer-boxy-tee",
+    "ribbon-baby-tee",
+    "cropped-rib-tee",
+    "varsity-07-tee",
+    "pleated-tennis-midi",
+    "check-pleated-midi",
+    "denim-button-midi",
+    "front-slit-denim-midi",
+    "satin-slip-midi",
+    "lace-trim-slip-midi"
+  ],
+  "filters": [
+    { "query": "", "heading": "All products", "count": "12 items" },
+    { "query": "?category=tshirts", "heading": "T-shirts", "category": "tshirts", "count": "6 items" },
+    { "query": "?category=skirts", "heading": "Midi skirts", "category": "skirts", "count": "6 items" },
+    { "query": "?category=tshirts&style=oversized", "heading": "T-shirts: Oversized", "category": "tshirts", "style": "oversized", "count": "2 items" },
+    { "query": "?category=tshirts&style=crop", "heading": "T-shirts: Crop & baby tees", "category": "tshirts", "style": "crop", "count": "2 items" },
+    { "query": "?category=tshirts&style=graphic", "heading": "T-shirts: Graphic tees", "category": "tshirts", "style": "graphic", "count": "1 item" },
+    { "query": "?category=skirts&style=pleated", "heading": "Midi skirts: Pleated", "category": "skirts", "style": "pleated", "count": "2 items" },
+    { "query": "?category=skirts&style=denim", "heading": "Midi skirts: Denim", "category": "skirts", "style": "denim", "count": "2 items" },
+    { "query": "?category=skirts&style=satin", "heading": "Midi skirts: Satin & slip", "category": "skirts", "style": "satin", "count": "2 items" }
+  ]
+}
