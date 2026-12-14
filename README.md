@@ -74,7 +74,8 @@ a preview or local build.
 **Bugs found:** 6 reported, written up with steps, expected vs actual and screenshots in
 [docs/kstreet-bugs.md](docs/kstreet-bugs.md). After triage by the product owner, **3 are
 confirmed** (pricing rule ×2, sideways scroll on phones) and 3 were closed as "won't fix". The
-tests for the confirmed bugs fail on purpose until the app is fixed. No load or performance tests are run against the live site.
+tests for the confirmed bugs are marked with `test.fail()`: CI stays green while the bug is open,
+and the test turns red as soon as the bug is fixed, as a reminder to remove the mark. No load or performance tests are run against the live site.
 
 ## Do the tests actually catch bugs? (seeded-bug demo)
 

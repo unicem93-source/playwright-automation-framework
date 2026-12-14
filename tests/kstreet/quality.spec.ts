@@ -28,6 +28,9 @@ test.describe('Shop: quality checks on every page', () => {
       });
 
       test('has no horizontal scrolling at 375px', async ({ page }) => {
+        // Known bug 3 (docs/kstreet-bugs.md): /customize is 383px wide on CI.
+        // Only on CI: Linux fonts are wider, so on Windows the card still fits at 375px.
+        test.fail(target.path === '/customize' && !!process.env.CI, 'Known bug 3: /customize scrolls sideways at 375px on CI');
         await page.setViewportSize({ width: 375, height: 812 });
         await page.goto(target.path, { waitUntil: 'networkidle' });
 

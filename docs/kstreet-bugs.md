@@ -16,7 +16,9 @@ The app was **not** changed. Every bug was reviewed by the product owner (me) on
 Severity scale: **High** blocks buying. **Medium** breaks a business rule or a page layout. **Low** is SEO, accessibility or copy.
 
 **Statuses**
-- **Confirmed:** a real bug. Its test stays and keeps failing until the app is fixed.
+- **Confirmed:** a real bug. Its test stays, marked with `test.fail()` ("expected to fail"), so CI is
+  green while the bug is open. When the app is fixed, the test unexpectedly passes and turns red,
+  and the mark is removed.
 - **Won't fix:** the product owner decided the current behaviour is acceptable. The report stays here for the record, and the test that flagged it was removed.
 
 ---
