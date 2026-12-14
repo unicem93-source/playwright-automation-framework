@@ -173,8 +173,11 @@ jobs:
           done
           ls -l merged-blobs
 
-      - name: Merge into one HTML report
-        run: npx playwright merge-reports --reporter html ./merged-blobs
+      # html = the report people open; json = the totals for the history page.
+      - name: Merge into one HTML report (+ JSON totals)
+        run: npx playwright merge-reports --reporter html,json ./merged-blobs
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: results.json
 
       - name: Upload HTML report
         uses: actions/upload-artifact@v4
@@ -183,25 +186,79 @@ jobs:
           path: playwright-report/
           retention-days: 30
 
-      - name: Upload report for GitHub Pages
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
+      - name: Upload JSON totals
+        uses: actions/upload-artifact@v4
         with:
-          path: playwright-report/
+          name: test-results-json
+          path: results.json
+          retention-days: 30
 
-  # 4) Publish the latest report from main on GitHub Pages.
-  deploy-report:
-    name: Publish report to GitHub Pages
+  # 4) Add this run to the public test run history on GitHub Pages.
+  #    The site lives in the gh-pages branch: one folder per run + a table page.
+  #    Commits there are made by github-actions[bot], never on main.
+  publish-history:
+    name: Publish to test run history
     needs: report
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.report.result == 'success' }}
+    # Pull requests from forks get no write access, so only runs from this repo publish.
+    if: >-
+      ${{ !cancelled() && needs.report.result == 'success' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      contents: write
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-results-json
+          path: results
+
+      - name: Add this run to the history and push to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER: >-
+            ${{ github.event_name == 'schedule' && 'nightly' ||
+                github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) ||
+                github.event_name == 'workflow_dispatch' && 'manual' || 'push' }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+
+          # Two runs can finish at the same time: if the push is rejected,
+          # start again from the newest gh-pages and retry.
+          for attempt in 1 2 3 4 5; do
+            rm -rf site
+            if git ls-remote --exit-code --heads "$remote" gh-pages > /dev/null; then
+              git clone --quiet --depth 1 --branch gh-pages "$remote" site
+            else
+              git init --quiet -b gh-pages site
+            fi
+
+            node scripts/publish-report.mjs --site site --report playwright-report \
+              --results results/results.json --run-id "${{ github.run_id }}" \
+              --trigger "$TRIGGER" --branch "$BRANCH" --commit "$COMMIT"
+
+            git -C site add -A
+            git -C site commit --quiet -m "Test run history: run ${{ github.run_id }} ($TRIGGER, $BRANCH)"
+            git -C site push --quiet "$remote" HEAD:gh-pages && exit 0
+            echo "Push rejected (attempt $attempt), retrying in 15 seconds..."
+            sleep 15
+          done
+          exit 1
+
+      - name: Link in the run summary
+        run: |
+          site="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          echo "### 📊 [Test run history]($site/) · [This run's report]($site/runs/${{ github.run_id }}/index.html)" >> "$GITHUB_STEP_SUMMARY"
