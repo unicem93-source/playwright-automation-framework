@@ -229,6 +229,24 @@ npx playwright install chromium
 Run every browser locally (like CI): install the browsers with `npx playwright install`, then
 run with `CI=true npx playwright test` (in PowerShell: `$env:CI='true'; npx playwright test`).
 
+### Sauce Demo login tests (3 cases)
+
+These tests check that `standard_user` can log in, and that `locked_out_user` and a wrong password are refused with the right error message. The code is in [tests/ui/login.spec.ts](tests/ui/login.spec.ts) and the users and expected messages are in [test-data/users.json](test-data/users.json).
+
+After the "Getting started" steps above, run:
+
+```bash
+npx playwright test tests/ui/login.spec.ts --project=chromium --grep "standard user can log in|wrong password|locked out user"
+```
+
+Expected result: `3 passed`.
+
+| Test | User | What it checks |
+|---|---|---|
+| standard user can log in | standard_user / secret_sauce | Lands on the Products page |
+| shows an error for wrong password | standard_user / wrong_password | Message: "Epic sadface: Username and password do not match any user in this service" |
+| shows an error for locked out user | locked_out_user / secret_sauce | Message: "Epic sadface: Sorry, this user has been locked out." |
+
 ## CI pipeline
 
 ```
